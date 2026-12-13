@@ -6,7 +6,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const PLACE=n=>({on:false,todo:true,type:'num',name:n,start:todayIso(),from:1,per:1,unit:'',max:'',letters:false,lines:'',cycle:true,text:'',days:[false,true,true,true,true,true,false],skipSh:false,skipYT:false});
 const PRESETS=()=>[
  {on:true,top:true,pid:'mm1',type:'amud',name:'מאמר מרדכי',abbr:'מאמר',start:'2026-10-07',am:'עירובין',ad:11,as:'b',rev:true,mr:'עירובין',mrd:3,mrs:'a',mrStart:'2026-10-12',skipYT:false,skipSh:false},
- {on:true,top:true,pid:'mm2',type:'amud',name:'מאמר מרדכי – חולין',abbr:'מאמר חולין',start:'2026-10-12',am:'חולין',ad:4,as:'a',rev:true,mr:'מנחות',mrd:102,mrs:'b',mrStart:'2026-10-12',skipYT:false,skipSh:false},
+ {on:true,top:true,pid:'mm2',type:'amud',name:'מאמר מרדכי – קדשים',abbr:'מאמר חולין',start:'2026-10-12',am:'חולין',ad:4,as:'a',rev:true,mr:'מנחות',mrd:102,mrs:'b',mrStart:'2026-10-12',skipYT:false,skipSh:false},
  {on:true,top:true,pid:'msm',type:'mish',name:'משניות משנת מרדכי',abbr:'משניות',start:'2026-10-07',mm:'בבא מציעא',mc:4,mi:10,skipSh:false,skipYT:false},
  {on:true,top:true,pid:'ory',type:'amud',name:'אורייתא',abbr:'אורייתא',start:'2026-10-07',am:'יבמות',ad:114,as:'b',rev:true,skipYT:false,skipSh:false},
  CHOVOS(),
@@ -51,7 +51,8 @@ function migrateV2(s){const P=PRESETS();
 /* the project dedication, printed small at the bottom of every sheet. On by default; turning it off asks first,
    and it comes back on for a shared link, after "ווידער פון אנהייב", and when a new version of the site needs it. */
 const PROJECT_DED='לע״נ אסתר בילא ע״ה בת יבלחט״א מו״ה שמשון צבי ני״ו';
-const DEF=()=>({view:'month',date:todayIso(),on:{daf:true,ayd:true,mb:true,r3:false,r1:false,yer:false,teh:false,par:true,shn:false},v:6,ded:true,quality:'high',style:'classic',order:null,custom:PRESETS(),tests:PRESET_TESTS(),shul:'',title:'לימוד־לוח',sub:'',foot:'',theme:'parchment',paper:'tab',orient:'auto',pages:1,netz:false,greg:true,hol:true,zman:true,shk:true,cm:30,hm:56,zip:'10952'});
+/* the default sheet: a week on letter paper, portrait, 10 sheets, black and white, with netz */
+const DEF=()=>({view:'week',date:todayIso(),on:{daf:true,ayd:true,mb:true,r3:false,r1:false,yer:false,teh:false,par:true,shn:false},v:6,ded:true,quality:'ultra',style:'classic',order:['daf','mm1','mm2','msm','chv','ory','ayd','mb','r3','r1','yer','teh','shn','par','shl'],custom:PRESETS(),tests:PRESET_TESTS(),shul:'',title:'לוח הלימודים',sub:'',foot:'',theme:'mono',paper:'letter',orient:'portrait',pages:10,netz:true,greg:false,hol:true,zman:true,shk:true,cm:30,hm:56,zip:'10952'});
 const STD=[{k:'daf',t:'דף היומי',d:'גמרא בבלי · דער טעגליכער בלאט'},{k:'ayd',t:'עמוד היומי – דרשו',d:'א עמוד גמרא יעדן טאג'},{k:'mb',t:'משנה ברורה – דרשו',d:'דף היומי בהלכה · פרייטאג און שבת חזרה'},{k:'r3',t:'רמב״ם · ג׳ פרקים',d:'די נייע מחזור פון ט״ז שבט תשפ״ו'},{k:'r1',t:'רמב״ם · פרק אחד',d:'די נייע מחזור פון ט״ז שבט תשפ״ו'},{k:'yer',t:'ירושלמי יומי',d:'תלמוד ירושלמי · לויט די ווילנער דפים'},{k:'teh',t:'תהילים',d:'תהילים לויט די טעג פון חודש'},{k:'par',t:'פרשת השבוע',d:'די סדרה פון דער וואך'},{k:'shn',t:'שנים מקרא',d:'די סדרה פון דער וואך, א עליה יעדן טאג'}];
 const STDK=['daf','ayd','mb','r3','r1','yer','teh','shn'];
 const STDC={ayd:'var(--acc)',mb:'var(--acc)',r3:'var(--acc)',r1:'var(--acc)'};
@@ -77,7 +78,8 @@ const ZM=new Map(),ZS=new Map();let ZPEND=0;
 const zcfg=()=>S.zip+'|'+S.cm+'|'+S.hm;
 const SK=new Map();
 const NZ=new Map();
-function ensureZm(a,b){if(!(S.zman||S.shk||S.netz)||!/^\d{5}$/.test(S.zip))return;const cfg=zcfg();
+const ZLOCAL=()=>S.zip==='10952'; // Monsey: worked out here, the same as Hebcal, so nothing is fetched
+function ensureZm(a,b){if(!(S.zman||S.shk||S.netz)||!/^\d{5}$/.test(S.zip)||ZLOCAL())return;const cfg=zcfg();
   const y0=new Date(a),y1=new Date(b);let y=y0.getUTCFullYear(),m=y0.getUTCMonth();
   while(y<y1.getUTCFullYear()||(y===y1.getUTCFullYear()&&m<=y1.getUTCMonth())){
     const ym=y+'-'+pad(m+1),k2='sk|'+S.zip+'|'+ym;
@@ -94,13 +96,9 @@ function ensureZm(a,b){if(!(S.zman||S.shk||S.netz)||!/^\d{5}$/.test(S.zip))retur
           if(it.category==='candles')o.c=t12;else if(it.category==='havdalah')o.h=t12;ZM.set(kk,o);}
         ZS.set(k,'ok');}catch(e){ZS.set(k,'fail');}ZPEND--;render();})(key);}
     m++;if(m>11){m=0;y++;}}}
-function zmFor(t){if(!S.zman)return null;const cfg=zcfg();const z=ZM.get(cfg+'|'+iso(t));if(z)return z;
-  const d=new Date(t);const st=ZS.get(cfg+'|'+d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1));
-  if(st==='fail'&&S.zip==='10952')return zmFallback(t,S.cm,S.hm);return null;}
-function nzFor(t){if(!S.netz)return null;const v=NZ.get(S.zip+'|'+iso(t));if(v)return v;const d=new Date(t);
-  if(ZS.get('sk|'+S.zip+'|'+d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1))==='fail'&&S.zip==='10952')return '~'+fmt12(Math.ceil(sunriseLocalMin(t)));return null;}
-function skFor(t){if(!S.shk)return null;const v=SK.get(S.zip+'|'+iso(t));if(v)return v;const d=new Date(t);
-  if(ZS.get('sk|'+S.zip+'|'+d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1))==='fail'&&S.zip==='10952')return '~'+fmt12(sunsetLocalMin(t));return null;}
+function zmFor(t){if(!S.zman)return null;if(ZLOCAL())return zmLocal(t,S.cm,S.hm);return ZM.get(zcfg()+'|'+iso(t))||null;}
+function nzFor(t){if(!S.netz)return null;if(ZLOCAL())return netzLocal(t);return NZ.get(S.zip+'|'+iso(t))||null;}
+function skFor(t){if(!S.shk)return null;if(ZLOCAL())return shkiaLocal(t);return SK.get(S.zip+'|'+iso(t))||null;}
 async function zmReady(){const t0=Date.now();while(ZPEND>0&&Date.now()-t0<6000)await new Promise(r=>setTimeout(r,120));}
 
 /* ---- items ---- */
