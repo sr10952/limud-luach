@@ -10,8 +10,9 @@ const NET_CHECKS=[
   {id:'hebcal',host:'www.hebcal.com',
    url:'https://www.hebcal.com/zmanim?cfg=json&zip=10952&date=2026-01-01',
    ok:async r=>{const j=await r.json();return !!(j&&j.times&&j.times.sunset);},
-   what:'די זמנים — הדלקת נרות, מוצאי שבת, נץ און שקיעה.',
-   without:'אין מאנסי (10952) רעכנט דער בראוזער די זמנים אליין (בערך, מיט א ~). אנדערע ערטער ווייזן נישט קיין זמנים.'},
+   skip:()=>typeof S!=='undefined'&&S.zip==='10952', // Monsey's zmanim are worked out here, so Hebcal isn't needed
+   what:'די זמנים פאר ערטער אויסער מאנסי — הדלקת נרות, מוצאי שבת, נץ און שקיעה.',
+   without:'מאנסי (10952) ארבעט אן אינטערנעט; אנדערע ערטער ווייזן נישט קיין זמנים.'},
   {id:'pdf',local:true,
    url:'vendor/jspdf.umd.min.js',ok:async r=>(await r.text()).includes('jsPDF'),
    what:'„דרוק / PDF“ פאר מער ווי איין בלאט, און „היט אפ אלס בילד“.',
@@ -30,7 +31,7 @@ async function netProbe(c,ms=7000){
 
 async function runNetCheck(){
   const local=location.protocol==='file:'; // opened from disk: our own files can't be fetched, skip them
-  const list=NET_CHECKS.filter(c=>!(c.local&&local));
+  const list=NET_CHECKS.filter(c=>!(c.local&&local)&&!(c.skip&&c.skip()));
   const res=await Promise.all(list.map(c=>netProbe(c)));
   list.forEach((c,i)=>NET[c.id]=res[i]);
   const bad=list.filter((c,i)=>!res[i]);

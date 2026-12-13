@@ -20,7 +20,7 @@ To try it on your own computer, run any static server in this folder (for exampl
 | `css/app.css` | The controls around the poster |
 | `css/sheet.css` | The printed poster (month, week, day and tests sheets) |
 | `css/fonts.css`, `fonts/` | Frank Ruhl Libre and Heebo, served from this site (SIL Open Font License) |
-| `js/calendar.js` | Hebrew calendar, parshiyos, holidays, Daf Yomi, Yerushalmi, Tehillim, and offline sunrise/sunset for Monsey |
+| `js/calendar.js` | Hebrew calendar, parshiyos, holidays, Daf Yomi, Yerushalmi, Tehillim, and Monsey's zmanim worked out offline, the same as Hebcal |
 | `js/learning.js` | Amud-a-day, Mishnayos, Dirshu Amud HaYomi, Mishna Berura and Rambam schedules |
 | `js/data/dirshu-tests-5787.js` | Dirshu's 5787 test schedule (date, program, material) — add next year's file the same way |
 | `js/data/mishna-berura.js` | Dirshu's Mishna Berura luach (transcribed by Hebcal), 20 Feb 2022 – 31 Aug 2027 |
@@ -30,11 +30,17 @@ To try it on your own computer, run any static server in this folder (for exampl
 | `js/app.js` | Tabs, buttons, dialogs, printing and the PDF |
 | `vendor/` | html2canvas 1.4.1 and jsPDF 2.5.1 (MIT), served from this site |
 
+## Zmanim and working offline
+
+For Monsey (10952) the zmanim are worked out in the browser and nothing is fetched. They are the same as Hebcal's, minute for minute: netz and shkia as on hebcal.com/zmanim, candle lighting and havdalah as on hebcal.com/hebcal. This was checked for every Shabbos from 2026 to 2060 and against hebcal.com itself.
+
+So the whole site works with no internet. Copy this folder to a USB stick, open `index.html` in Chrome or Edge, and make the sheet and the PDF as usual. Settings changed on one computer stay in that browser; to carry them, use “לינק” and change the start of the link to the `index.html` on the stick.
+
 ## Web filters
 
-The only outside service is **www.hebcal.com**, used for zmanim. Fonts and libraries are part of this site, so a filter that allows the site also allows them.
+The only outside service is **www.hebcal.com**, and only for zmanim of places other than Monsey. Fonts and libraries are part of this site, so a filter that allows the site also allows them.
 
-If Hebcal is blocked, the page shows a notice saying what won't work and what to ask the filter company to open. In Monsey (10952) the zmanim are then worked out in the browser, marked with ~. To add another outside service later, add an entry to `NET_CHECKS` in `js/netcheck.js`.
+If another zip code is chosen and Hebcal is blocked, the page shows a notice saying what won't work and what to ask the filter company to open. To add another outside service later, add an entry to `NET_CHECKS` in `js/netcheck.js`.
 
 ## Every month
 
